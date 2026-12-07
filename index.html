@@ -1,0 +1,2165 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#f4f6f9">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Фото-сборщик">
+  <title>Фото-сборщик каталога — Прокат Самокат</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="manifest" href="manifest.json">
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #dce3ec;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --success: #16a34a;
+      --success-soft: #f0fdf4;
+      --success-border: #bbf7d0;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --warning-border: #fde68a;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    .header-inner {
+      padding: 12px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-block {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-titles h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .brand-titles p {
+      margin: 2px 0 0;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+      text-decoration: none;
+      white-space: nowrap;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn:hover {
+      background: var(--surface-alt);
+      border-color: #94a3b8;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn-success {
+      background: var(--success);
+      border-color: var(--success);
+      color: #ffffff;
+    }
+
+    .btn-success:hover {
+      background: #15803d;
+      border-color: #15803d;
+    }
+
+    .btn-danger-outline {
+      color: var(--danger);
+      border-color: var(--danger-border);
+      background: var(--danger-soft);
+    }
+
+    .btn-danger-outline:hover {
+      background: #fee2e2;
+      border-color: #fca5a5;
+    }
+
+    .btn-warning-active {
+      color: #92400e;
+      background: var(--warning-soft);
+      border-color: #f59e0b;
+    }
+
+    .btn-sm {
+      min-height: 38px;
+      padding: 0 11px;
+      font-size: 0.85rem;
+    }
+
+    .progress-bar-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .progress-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.85rem;
+      flex-wrap: wrap;
+    }
+
+    .progress-main-stat {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .progress-sub-stats {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--text-secondary);
+      flex-wrap: wrap;
+      font-size: 0.82rem;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb, #16a34a);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* Controls panel */
+    .controls-panel {
+      margin: 16px 0 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .search-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1 1 260px;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      color: var(--text-muted);
+      pointer-events: none;
+      display: flex;
+    }
+
+    .search-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 40px 8px 38px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface-alt);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .search-clear-btn {
+      position: absolute;
+      right: 6px;
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 6px;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .search-clear-btn.visible {
+      display: flex;
+    }
+
+    .search-clear-btn:hover {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-alt);
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-label input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .tabs-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: thin;
+    }
+
+    .filter-tab {
+      min-height: 38px;
+      padding: 0 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .filter-tab.active {
+      background: var(--text);
+      border-color: var(--text);
+      color: #ffffff;
+    }
+
+    .cat-chip {
+      min-height: 34px;
+      padding: 0 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-size: 0.82rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .cat-chip.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .results-info {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0 0 10px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Table / Cards List */
+    .catalog-list {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      margin-bottom: 96px;
+    }
+
+    .list-head {
+      display: grid;
+      grid-template-columns: 120px minmax(240px, 1fr) 110px 140px 280px;
+      gap: 12px;
+      padding: 11px 16px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .item-row {
+      display: grid;
+      grid-template-columns: 120px minmax(240px, 1fr) 110px 140px 280px;
+      gap: 12px;
+      align-items: center;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.15s ease, outline-color 0.15s ease;
+      position: relative;
+    }
+
+    .item-row:last-child {
+      border-bottom: none;
+    }
+
+    .item-row.has-photo {
+      background: #f6fef9;
+    }
+
+    .item-row.is-skipped {
+      background: #fffdf5;
+    }
+
+    .item-row.drag-over {
+      background: var(--primary-soft);
+      outline: 2px dashed var(--primary);
+      outline-offset: -3px;
+    }
+
+    .col-num-thumb {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .num-badge {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 700;
+      min-width: 40px;
+      height: 28px;
+      padding: 0 6px;
+      border-radius: 6px;
+      background: #e2e8f0;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .num-badge.badge-done {
+      background: var(--success);
+      color: #ffffff;
+    }
+
+    .num-badge.badge-existing {
+      background: #e0e7ff;
+      color: #3730a3;
+      font-family: var(--font-sans);
+      font-size: 0.75rem;
+    }
+
+    .num-badge.badge-new {
+      background: #fae8ff;
+      color: #86198f;
+      font-family: var(--font-sans);
+      font-size: 0.75rem;
+    }
+
+    .thumb-btn {
+      width: 60px;
+      height: 60px;
+      padding: 0;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      color: var(--text-muted);
+    }
+
+    .thumb-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .col-info {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .item-title {
+      font-weight: 700;
+      font-size: 0.96rem;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .item-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .cat-tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #eef2f6;
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-size: 0.76rem;
+    }
+
+    .item-note-preview {
+      font-size: 0.8rem;
+      color: #1e40af;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 6px;
+      padding: 3px 8px;
+      display: inline-block;
+      max-width: 100%;
+      word-break: break-word;
+    }
+
+    .note-editor {
+      margin-top: 6px;
+      display: none;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .note-editor.open {
+      display: flex;
+    }
+
+    .note-input {
+      flex: 1;
+      min-height: 36px;
+      padding: 4px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      background: #ffffff;
+      font-size: 0.85rem;
+    }
+
+    .col-price {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .col-status {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      align-items: flex-start;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .status-pill.ready {
+      background: var(--success-soft);
+      color: #15803d;
+      border-color: var(--success-border);
+    }
+
+    .status-pill.pending {
+      background: #f1f5f9;
+      color: var(--text-secondary);
+      border-color: var(--border);
+    }
+
+    .status-pill.skipped {
+      background: var(--warning-soft);
+      color: #b45309;
+      border-color: var(--warning-border);
+    }
+
+    .status-pill.existing {
+      background: #eef2ff;
+      color: #3730a3;
+      border-color: #c7d2fe;
+    }
+
+    .file-size-hint {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .col-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .file-btn-label {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hidden-file-input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .empty-state {
+      padding: 48px 20px;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    .empty-state p {
+      margin: 8px 0 0;
+      font-size: 0.95rem;
+    }
+
+    /* Sticky bottom bar (mobile & quick access) */
+    .sticky-footer-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 35;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+      padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+      display: none;
+    }
+
+    .sticky-footer-bar.visible {
+      display: block;
+    }
+
+    .sticky-footer-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .sticky-summary {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-head {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-head h2 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .modal-body {
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-field label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .form-control {
+      min-height: 44px;
+      padding: 8px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      color: var(--text);
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .modal-foot {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      background: var(--surface-alt);
+    }
+
+    /* Lightbox */
+    .lightbox-card {
+      max-width: 720px;
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #334155;
+    }
+
+    .lightbox-card .modal-head {
+      border-color: #334155;
+    }
+
+    .lightbox-card .modal-foot {
+      border-color: #334155;
+      background: #1e293b;
+    }
+
+    .lightbox-img-wrap {
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #020617;
+      min-height: 240px;
+      max-height: 68vh;
+    }
+
+    .lightbox-img-wrap img {
+      max-width: 100%;
+      max-height: 64vh;
+      object-fit: contain;
+      border-radius: 6px;
+    }
+
+    /* Toast */
+    .toast-box {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast-item {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      max-width: 340px;
+    }
+
+    /* Responsive Mobile Layout */
+    @media (max-width: 900px) {
+      .list-head {
+        display: none;
+      }
+
+      .item-row {
+        grid-template-columns: 1fr;
+        gap: 10px;
+        padding: 14px;
+      }
+
+      .col-num-thumb {
+        justify-content: flex-start;
+      }
+
+      .row-mobile-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .col-price {
+        font-size: 1rem;
+      }
+
+      .col-actions {
+        justify-content: flex-start;
+        width: 100%;
+      }
+
+      .col-actions .btn {
+        flex: 1 1 auto;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .header-inner {
+        padding: 8px 0;
+        gap: 8px;
+      }
+      .brand-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+      }
+      .brand-titles h1 {
+        font-size: 0.94rem;
+      }
+      .brand-titles p {
+        display: none;
+      }
+      .header-actions {
+        width: 100%;
+      }
+      .header-actions .btn {
+        flex: 1 1 auto;
+        min-height: 40px;
+      }
+      body.has-sticky-bar .app-header #exportZipBtn {
+        display: none;
+      }
+      .progress-sub-stats {
+        gap: 8px;
+        font-size: 0.78rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="container header-inner">
+      <div class="header-top">
+        <div class="brand-block">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+              <circle cx="12" cy="13" r="4"></circle>
+            </svg>
+          </div>
+          <div class="brand-titles">
+            <h1>Фото-сборщик каталога — Прокат Самокат</h1>
+            <p>Автосохранение на устройстве • работает без интернета • экспорт в ZIP</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button type="button" class="btn" id="openNewPartModalBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span>Новая запчасть</span>
+          </button>
+
+          <button type="button" class="btn btn-primary" id="exportZipBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span id="exportZipBtnLabel">Скачать ZIP (0)</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="progress-bar-wrap">
+        <div class="progress-meta">
+          <span class="progress-main-stat" id="progressMainText">Снято: 0 / 43</span>
+          <div class="progress-sub-stats" id="progressSubText">
+            <span>Нет на складе: 0</span>
+            <span>Новых позиций: 0</span>
+          </div>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="controls-panel" aria-label="Фильтры и поиск">
+      <div class="search-row">
+        <div class="search-box">
+          <span class="search-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </span>
+          <input type="search" id="searchInput" class="search-input" placeholder="Поиск по номеру (01..43), названию, цене или модели...">
+          <button type="button" id="clearSearchBtn" class="search-clear-btn" title="Очистить поиск" aria-label="Очистить поиск">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <label class="toggle-label" title="Скрыть позиции, для которых фото уже прикреплено или отмечено отсутствие">
+          <input type="checkbox" id="hideCompletedToggle">
+          <span>Скрывать готовые</span>
+        </label>
+      </div>
+
+      <div class="tabs-row" id="viewTabsRow" role="tablist"></div>
+      <div class="tabs-row" id="categoryChipsRow"></div>
+    </section>
+
+    <div class="results-info">
+      <span id="resultsCountLabel">Показано: 0</span>
+      <span>Подсказка: на ПК файл можно перетащить мышкой прямо на нужную строку</span>
+    </div>
+
+    <section class="catalog-list" aria-label="Список запчастей">
+      <div class="list-head">
+        <div>№ / Фото</div>
+        <div>Запчасть и совместимость</div>
+        <div>Цена</div>
+        <div>Статус</div>
+        <div style="text-align:right;">Действия</div>
+      </div>
+      <div id="catalogRowsContainer"></div>
+    </section>
+  </main>
+
+  <div class="sticky-footer-bar" id="stickyFooterBar">
+    <div class="sticky-footer-inner">
+      <div class="sticky-summary" id="stickySummaryText">Готово к выгрузке: 0 фото</div>
+      <button type="button" class="btn btn-success btn-sm" id="stickyExportBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="7 10 12 15 17 10"></polyline>
+          <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+        <span>Скачать ZIP</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal: Add new part -->
+  <div class="modal-backdrop" id="newPartModal" role="dialog" aria-modal="true" aria-labelledby="newPartModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="newPartModalTitle">Добавить новую запчасть с полки</h2>
+        <button type="button" class="btn btn-sm" id="closeNewPartModalBtn" aria-label="Закрыть">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <form id="newPartForm">
+        <div class="modal-body">
+          <div class="form-field">
+            <label for="newPartTitle">Название запчасти *</label>
+            <input type="text" id="newPartTitle" class="form-control" required placeholder="Например: Контроллер 60V 45A U2">
+          </div>
+          <div class="form-field">
+            <label for="newPartCategory">Категория</label>
+            <select id="newPartCategory" class="form-control"></select>
+          </div>
+          <div class="form-field">
+            <label for="newPartPrice">Цена (₽)</label>
+            <input type="number" id="newPartPrice" class="form-control" min="0" step="1" placeholder="Например: 3500">
+          </div>
+          <div class="form-field">
+            <label for="newPartCompat">Совместимость / комментарий</label>
+            <input type="text" id="newPartCompat" class="form-control" placeholder="Например: Monster, Minako, Kugoo">
+          </div>
+          <div class="form-field">
+            <label for="newPartPhotoInput">Сразу прикрепить фото (необязательно)</label>
+            <input type="file" id="newPartPhotoInput" class="form-control" accept="image/*">
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn" id="cancelNewPartBtn">Отмена</button>
+          <button type="submit" class="btn btn-primary">Добавить в список</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Lightbox Modal -->
+  <div class="modal-backdrop" id="lightboxModal" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle">
+    <div class="modal-card lightbox-card">
+      <div class="modal-head">
+        <h2 id="lightboxTitle" style="font-size:0.95rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Просмотр фото</h2>
+        <button type="button" class="btn btn-sm" id="closeLightboxBtn" aria-label="Закрыть просмотр">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="lightbox-img-wrap">
+        <img id="lightboxImg" src="" alt="Просмотр">
+      </div>
+      <div class="modal-foot" id="lightboxFoot">
+        <span id="lightboxMeta" style="margin-right:auto; font-size:0.8rem; color:#cbd5e1;"></span>
+        <button type="button" class="btn btn-sm btn-danger-outline" id="lightboxDeletePhotoBtn">Удалить фото</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-box" id="toastBox" aria-live="polite"></div>
+
+  <script>
+    const INITIAL_CATALOG = {"categories": [{"id": "battery", "name": "Аккумуляторы"}, {"id": "motor", "name": "Моторы и электрика"}, {"id": "brakes", "name": "Тормоза"}, {"id": "tires", "name": "Шины"}, {"id": "accessories", "name": "Аксессуары"}], "items": [{"num": "01", "order": 1, "id": "part-1788850522140", "title": "Бесщеточное мотор  колесо алюминиевый сплав, 12\", 3000W, 60/72 V", "categoryId": "motor", "categoryName": "Моторы и электрика", "price": 28000, "compat": "Wenbox U2 pro, Aimiko Truck Strong Liming Bilnex Minako", "inStock": true, "hasExistingPhoto": false, "existingImage": ""}, {"num": "02", "order": 2, "id": "part-1788632214552", "title": "Контроллер 500W", "categoryId": "motor", "categoryName": "Моторы и электрика", "price": 2300, "compat": "Универсально", "inStock": true, "hasExistingPhoto": false, "existingImage": ""}, {"num": "03", "order": 3, "id": "part-1788632178964", "title": "Контроллер 80 Ам U2 Тюнинг", "categoryId": "motor", "categoryName": "Моторы и электрика", "price": 10000, "compat": "Универсально", "inStock": true, "hasExistingPhoto": false, "existingImage": ""}, {"num": "04", "order": 4, "id": "part-1788632140561", "title": "Контроллер 120 Ам U2 Тюнинг", "categoryId": "motor", "categoryName": "Моторы и электрика", "price": 12500, "compat": "Универсально", "inStock": true, "hasExistingPhoto": false, "existingImage": ""}, {"num": "05", "order": 5, "id": "part-1788632011857", "title": "Контроллер 1000-1500W", "categoryId": "motor", "categoryName": "Моторы и электрика", "price": 3500, "compat": "Универсально", "inStock": true, "hasExistingPhoto": false, "existingImage": ""}, {"num": "06", "order": 6, "id": "part-5", "title": "Мотор-колесо 60V 1500W усиленное (заднее 16 дюймов) Гравировка 240W", "categoryId": "motor", "categoryName": "Моторы и электрика", "price": 18000, "compat": "Wenbox U2 pro, Aimiko Truck Strong Liming Bilnex Minako", "inStock": true, "hasExistingPhoto": false, "existingImage": ""}, {"num": "07", "order": 7, "id": "part-6", "title": "Мотор-колесо 60V 1200W  (заднее 16 дюймов)", "categoryId": "motor", "categoryName": "Моторы и электрика", "price": 12500, "compat": "Minako, Monster, Jetson, Kugoo", "inStock": true, "hasExistingPhoto": false, "existingImage": ""}, {"num": "08", "order": 8, "id": "part-7", "title": "Ручка газа с вольтметром и замком зажигания", "categoryId": "motor", "categoryName": "Моторы и электрика", "price": 1200, "compat": "Все типы электробайков", "inStock": true, "hasExistingPhoto": false, "existingImage": ""}, {"num": "09", "order": 9, "id": "part-16", "title": "Сверхъяркая LED фара-линза 30W со светотеневой границей", "categoryId": "motor", "categoryName": "Моторы и электрика", "price": 1950, "compat": "Не слепит пешеходов, питание 12-80V", "inStock": true, "hasExistingPhoto": false, "existingImage": ""}, {"num": "10", "order": 10, "id": "part-1788633899647", "title": "Ручка тормоза с бачком правая черная D8", "categoryId": "brakes", "categoryName": "Тормоза", "price": 900, "compat": "Универсально", "inStock": true, "hasExistingPhoto": false, "existingImage": ""}, {"num": "11", "order": 11, "id": "part-1788633761153", "title": "Диск тормозной 220 мм U2", "categoryId": "brakes", "categoryName": "Тормоза", "price": 1100, "compat": "Wenbox U2 pro, Aimiko Truck Strong Liming Bilnex Minako", "inStock": true, "hasExistingPhoto": false, "existingImage": ""}, {"num": "12", "order": 12, "id": "part-1788633614943", "title": "Диск тормозной 180 мм R16", "categoryId": "brakes", "categoryName": "Тормоза", "price": 800, "compat": "Стандартное 3х-болтовое крепление", "inStock": true, "hasExistingPhoto": false, "existingImage": ""}, {"num": "13", "order": 13, "id": "part-1788633443265", "title": "Суппорт задний 2-х поршневой дв. гидравлика Monster", "categoryId": "brakes", "categoryName": "Тормоза", "price": 1250, "compat": "Все виды Электровелосипедов Monster", "inStock": true, "hasExistingPhoto": false, "existingImage": ""}, {"num": "14", "order": 14, "id": "part-1788633388541", "title": "Суппорт передний 2-х поршневой дв. гидравлика Monster", "categoryId": "brakes", "categoryName": "Тормоза", "price": 1150, "compat": "Все виды Электровелосипедов Monster", "inStock": true, "hasExistingPhoto": false, "existingImage": ""}, {"num": "15", "order": 15, "id": "part-1788633313799", "title": "Суппорт задний  однопоршневой Monster", "categoryId": "brakes", "categoryName": "Тормоза", "price": 1000, "compat": "Все виды Электровелосипедов Monster", "inStock": true, "hasExistingPhoto": false, "existingImage": ""}, {"num": "16", "order": 16, "id": "part-1788633225295", "title": "Суппорт передний  однопоршневой Monster", "categoryId": "brakes", "categoryName": "Тормоза", "price": 1000, "compat": "Все виды Электровелосипедов Monster", "inStock": true, "hasExistingPhoto": false, "existingImage": ""}, {"num": "17", "order": 17, "id": "part-1788633146749", "title": "Комплект гидравлики задняя Monster (Однопоршневая)", "categoryId": "brakes", "categoryName": "Тормоза", "price": 2500, "compat": "Minako, Wenbox, Monster, Jetson, Kugoo", "inStock": true, "hasExistingPhoto": false, "existingImage": ""}, {"num": "18", "order": 18, "id": "part-1788633084703", "title": "Комплект гидравлики передняя Monster (Однопоршневая)", "categoryId": "brakes", "categoryName": "Тормоза", "price": 2450, "compat": "Minako, Wenbox, Monster, Jetson, Kugoo", "inStock": true, "hasExistingPhoto": false, "existingImage": ""}, {"num": "19", "order": 19, "id": "part-8", "title": "Комплект гидравлических тормозов 2х-поршневой (Перед+Зад)", "categoryId": "brakes", "categoryName": "Тормоза", "price": 5600, "compat": "Minako, Monster, Jetson, Kugoo", "inStock": true, "hasExistingPhoto": false, "existingImage": ""}, {"num": "20", "order": 20, "id": "part-9", "title": "Тормозные колодки керамические (усиленный ресурс)", "categoryId": "brakes", "categoryName": "Тормоза", "price": 400, "compat": "Minako, Monster, Jetson, Kugoo", "inStock": true, "hasExistingPhoto": false, "existingImage": ""}, {"num": "21", "order": 21, "id": "part-10", "title": "Тормозной диск 160 мм R16", "categoryId": "brakes", "categoryName": "Тормоза", "price": 800, "compat": "Стандартное 3-болтовое крепление", "inStock": true, "hasExistingPhoto": false, "existingImage": ""}, {"num": "22", "order": 22, "id": "part-1788632981145", "title": "Фиксатор амортизаторов вилки", "categoryId": "battery", "categoryName": "Аккумуляторы", "price": 350, "compat": "Minako, Wenbox, Monster, Jetson, Kugoo", "inStock": true, "hasExistingPhoto": false, "existingImage": ""}, {"num": "23", "order": 23, "id": "part-1788632906774", "title": "Гофра для вилки (пыльники)", "categoryId": "battery", "categoryName": "Аккумуляторы", "price": 450, "compat": "комплект 2 шт", "inStock": true, "hasExistingPhoto": false, "existingImage": ""}, {"num": "24", "order": 24, "id": "part-1788632851759", "title": "Вилка передняя R16 18 20", "categoryId": "battery", "categoryName": "Аккумуляторы", "price": 3600, "compat": "Универсально", "inStock": true, "hasExistingPhoto": false, "existingImage": ""}, {"num": "25", "order": 25, "id": "part-1788632766798", "title": "Рулевая стойка R 16 18 20", "categoryId": "battery", "categoryName": "Аккумуляторы", "price": 800, "compat": "Универсально", "inStock": true, "hasExistingPhoto": false, "existingImage": ""}, {"num": "26", "order": 26, "id": "part-1788632377488", "title": "Руль с креплением под поворотники и планкой Monster", "categoryId": "battery", "categoryName": "Аккумуляторы", "price": 1200, "compat": "Универсально", "inStock": true, "hasExistingPhoto": false, "existingImage": ""}, {"num": "27", "order": 27, "id": "part-1788632340822", "title": "Руль со стойкой в сборе", "categoryId": "battery", "categoryName": "Аккумуляторы", "price": 1600, "compat": "Универсально", "inStock": true, "hasExistingPhoto": false, "existingImage": ""}, {"num": "28", "order": 28, "id": "part-1788632296578", "title": "Руль со стойкой  в сборе под поворотники Monster", "categoryId": "battery", "categoryName": "Аккумуляторы", "price": 1800, "compat": "Универсально", "inStock": true, "hasExistingPhoto": false, "existingImage": ""}, {"num": "29", "order": 29, "id": "part-1788631854707", "title": "Диск передний R16", "categoryId": "battery", "categoryName": "Аккумуляторы", "price": 2700, "compat": "Minako, Wenbox, Monster, Jetson, Kugoo", "inStock": true, "hasExistingPhoto": false, "existingImage": ""}, {"num": "30", "order": 30, "id": "part-1788617359326", "title": "Зарядное устройство 60V 3Ah 3 pin", "categoryId": "battery", "categoryName": "Аккумуляторы", "price": 1700, "compat": "Универсально под 60V Li-ion 3 Pin Monster", "inStock": true, "hasExistingPhoto": false, "existingImage": ""}, {"num": "31", "order": 31, "id": "part-1788617312382", "title": "Быстрое зарядное устройство 60V 10Ah (Мама)", "categoryId": "battery", "categoryName": "Аккумуляторы", "price": 3500, "compat": "Wenbox, U2 pro, Aimiko Truck Strong Liming Bilnex Minako", "inStock": true, "hasExistingPhoto": false, "existingImage": ""}, {"num": "32", "order": 32, "id": "part-1", "title": "Аккумулятор 60V 30 Ah Li-ion (Сменный для курьеров)", "categoryId": "battery", "categoryName": "Аккумуляторы", "price": 28000, "compat": "Minako, Monster, Jetson, Kugoo", "inStock": true, "hasExistingPhoto": false, "existingImage": ""}, {"num": "33", "order": 33, "id": "part-2", "title": "Аккумулятор 60V 45Ah LifePo4 (Сверхъемкий на 14+ ч)", "categoryId": "battery", "categoryName": "Аккумуляторы", "price": 37000, "compat": "Wenbox U2 pro, Aimiko Truck Strong Liming Bilnex Minako", "inStock": true, "hasExistingPhoto": false, "existingImage": ""}, {"num": "34", "order": 34, "id": "part-3", "title": "Быстрое зарядное устройство 60V 5Ah 3 Pin (с кулером)", "categoryId": "battery", "categoryName": "Аккумуляторы", "price": 2500, "compat": "Универсально под 60V Li-ion 3 Pin Monster", "inStock": true, "hasExistingPhoto": false, "existingImage": ""}, {"num": "35", "order": 35, "id": "part-4", "title": "Зарядное устройство 60V 5Ah Мама", "categoryId": "battery", "categoryName": "Аккумуляторы", "price": 3000, "compat": "Wenbox U2 pro, Aimiko Truck Strong Liming Bilnex Minako", "inStock": true, "hasExistingPhoto": false, "existingImage": ""}, {"num": "36", "order": 36, "id": "part-1788631767851", "title": "Ниппель изогнутый для бескамерной покрышки PVR 50", "categoryId": "tires", "categoryName": "Шины", "price": 150, "compat": "Универсально", "inStock": true, "hasExistingPhoto": false, "existingImage": ""}, {"num": "37", "order": 37, "id": "part-1788631696083", "title": "Покрышка внедорожная 16x3.0(80/100/12)", "categoryId": "tires", "categoryName": "Шины", "price": 2400, "compat": "Minako, Monster, Jetson, Kugoo", "inStock": true, "hasExistingPhoto": false, "existingImage": ""}, {"num": "38", "order": 38, "id": "part-1788631023745", "title": "Покрышка бескамерная липучка 90/90/12 U2", "categoryId": "tires", "categoryName": "Шины", "price": 2700, "compat": "Wenbox U2 pro, Aimiko Truck Strong Liming Bilnex Minako", "inStock": true, "hasExistingPhoto": false, "existingImage": ""}, {"num": "39", "order": 39, "id": "part-11", "title": "Всесезонная покрышка евролипучка Monster 16х3.0", "categoryId": "tires", "categoryName": "Шины", "price": 1850, "compat": "Monster, Jetson, Minako", "inStock": true, "hasExistingPhoto": false, "existingImage": ""}, {"num": "40", "order": 40, "id": "part-12", "title": "Усиленная камера 16x3.0 с изогнутым ниппелем", "categoryId": "tires", "categoryName": "Шины", "price": 450, "compat": "Для колес 16x3.0 (80/100/12)", "inStock": true, "hasExistingPhoto": false, "existingImage": ""}, {"num": "41", "order": 41, "id": "part-13", "title": "Держатель смартфона с беспроводной зарядкой Qi 15W", "categoryId": "accessories", "categoryName": "Аксессуары", "price": 850, "compat": "Влагозащита IP66, питание 12V-80V", "inStock": true, "hasExistingPhoto": false, "existingImage": ""}, {"num": "42", "order": 42, "id": "part-14", "title": "Влагозащитные накладки на руль (Против ветра и дождя)", "categoryId": "accessories", "categoryName": "Аксессуары", "price": 500, "compat": "Все типы электробайков", "inStock": true, "hasExistingPhoto": false, "existingImage": ""}, {"num": "43", "order": 43, "id": "part-15", "title": "Теплые муфты на руль (Ветро- и влагозащита)", "categoryId": "accessories", "categoryName": "Аксессуары", "price": 900, "compat": "Универсальные на любой руль", "inStock": true, "hasExistingPhoto": false, "existingImage": ""}, {"num": null, "order": 1043, "id": "part-1789382587475", "title": "Поворотники передние комплект U2", "categoryId": "motor", "categoryName": "Моторы и электрика", "price": 1200, "compat": "Wenbox U2 pro, Aimiko Truck Strong Liming Bilnex Minako", "inStock": true, "hasExistingPhoto": true, "existingImage": "https://lfxledthtdfzurhkhsxu.supabase.co/storage/v1/object/public/prokat-catalog-images/d8817bbe12ed56d9e2a6947a28c30bf87744ec5ba574066135e0dde7a7d5195b.webp"}, {"num": null, "order": 1044, "id": "part-1789382404226", "title": "Замок зажигания с ключем", "categoryId": "motor", "categoryName": "Моторы и электрика", "price": 650, "compat": "Minako, Wenbox, Monster, Jetson, Kugoo", "inStock": true, "hasExistingPhoto": true, "existingImage": "https://lfxledthtdfzurhkhsxu.supabase.co/storage/v1/object/public/prokat-catalog-images/87f7a9feeb4264c1ae0fc5d826ad627a7c76c0d0a7a2d683229a01bf3035ff3b.webp"}, {"num": null, "order": 1045, "id": "part-1789382370354", "title": "Модуль света универсальный", "categoryId": "battery", "categoryName": "Аккумуляторы", "price": 850, "compat": "Minako, Wenbox, Monster, Jetson, Kugoo", "inStock": true, "hasExistingPhoto": true, "existingImage": "https://lfxledthtdfzurhkhsxu.supabase.co/storage/v1/object/public/prokat-catalog-images/434f71cbe9276d711626580765fadd54b82b58a1d09df2170267f7efbcbed855.webp"}, {"num": null, "order": 1046, "id": "part-1789382318874", "title": "Фара передняя круглая с гудком Truck+", "categoryId": "motor", "categoryName": "Моторы и электрика", "price": 1500, "compat": "Универсально", "inStock": true, "hasExistingPhoto": true, "existingImage": "https://lfxledthtdfzurhkhsxu.supabase.co/storage/v1/object/public/prokat-catalog-images/ce1c3a98efd84eb457b90fa9a0904fa0eaec6426a4eca0a218f5fafe8ddf9422.webp"}, {"num": null, "order": 1047, "id": "part-1789382281523", "title": "Фара передняя Большая Monster", "categoryId": "battery", "categoryName": "Аккумуляторы", "price": 1700, "compat": "Minako, Wenbox, Monster, Jetson, Kugoo", "inStock": true, "hasExistingPhoto": true, "existingImage": "https://lfxledthtdfzurhkhsxu.supabase.co/storage/v1/object/public/prokat-catalog-images/3232303ca1779d7014d2260a011c7676489eb422284f16d730550b11edacf160.webp"}, {"num": null, "order": 1048, "id": "part-1789382207426", "title": "Фара  передняя Айсберг круглая 3 линзы", "categoryId": "battery", "categoryName": "Аккумуляторы", "price": 1300, "compat": "Minako, Wenbox, Monster, Jetson, Kugoo", "inStock": true, "hasExistingPhoto": true, "existingImage": "https://lfxledthtdfzurhkhsxu.supabase.co/storage/v1/object/public/prokat-catalog-images/520de3c2c42fba37ef721b0e58c1ffc3c817297d274d9342bcffe5511c9cd1e7.webp"}, {"num": null, "order": 1049, "id": "part-1789382167827", "title": "Фара  передняя  Айсберг квадратная 3 линзы", "categoryId": "battery", "categoryName": "Аккумуляторы", "price": 1300, "compat": "Minako, Wenbox, Monster, Jetson, Kugoo", "inStock": true, "hasExistingPhoto": true, "existingImage": "https://lfxledthtdfzurhkhsxu.supabase.co/storage/v1/object/public/prokat-catalog-images/ac14c9ab65548ea31799312d95dd0e2c37f34a4fe281b411f02e132258a063f7.webp"}, {"num": null, "order": 1050, "id": "part-1789382109626", "title": "Фара передняя Айсберг 2 линзы", "categoryId": "motor", "categoryName": "Моторы и электрика", "price": 1200, "compat": "Minako, Wenbox, Monster, Jetson, Kugoo", "inStock": true, "hasExistingPhoto": true, "existingImage": "https://lfxledthtdfzurhkhsxu.supabase.co/storage/v1/object/public/prokat-catalog-images/b229857a344b8191b64145462f0124d4af46d16432971cc801650a67acfc50d5.webp"}, {"num": null, "order": 1051, "id": "part-1789382070387", "title": "Фара  передняя квадратная 4 линзы", "categoryId": "motor", "categoryName": "Моторы и электрика", "price": 1450, "compat": "Minako, Wenbox, Monster, Jetson, Kugoo", "inStock": true, "hasExistingPhoto": true, "existingImage": "https://lfxledthtdfzurhkhsxu.supabase.co/storage/v1/object/public/prokat-catalog-images/d6e68929bd10178870d1191389b76496bc78146d4b2a4dea4845c266105220a0.webp"}, {"num": null, "order": 1052, "id": "part-1789382000460", "title": "Комплект ручек тормозов черные  красные 18.5 см  Monster U2", "categoryId": "battery", "categoryName": "Аккумуляторы", "price": 1300, "compat": "Универсально", "inStock": true, "hasExistingPhoto": true, "existingImage": "https://lfxledthtdfzurhkhsxu.supabase.co/storage/v1/object/public/prokat-catalog-images/444d688882b9d20d84b0a724d7b23ce2a04e805d192aa6583cce9ed455ab9327.webp"}, {"num": null, "order": 1053, "id": "part-1789381805436", "title": "Комплект ручек тормозов Серебряные Оранжевые Черные Красные 18.5 см U2", "categoryId": "brakes", "categoryName": "Тормоза", "price": 950, "compat": "Универсально", "inStock": true, "hasExistingPhoto": true, "existingImage": "https://lfxledthtdfzurhkhsxu.supabase.co/storage/v1/object/public/prokat-catalog-images/f79a38e9aaf8b7ca9ac534e445a7c669dc369ec0896e13eb12e413a69ddcd676.webp"}, {"num": null, "order": 1054, "id": "part-1789381635427", "title": "Ручка тормоза правая-левая  усиленная U2 18.5 см", "categoryId": "brakes", "categoryName": "Тормоза", "price": 350, "compat": "Универсально", "inStock": true, "hasExistingPhoto": true, "existingImage": "https://lfxledthtdfzurhkhsxu.supabase.co/storage/v1/object/public/prokat-catalog-images/365b5cf2843872e4f55a0acad7a423357fa6a8f6e7c67b8d9c1a0468f92d0843.webp"}, {"num": null, "order": 1055, "id": "part-1789381539018", "title": "Ручка тормоза правая-левая  18.5 см", "categoryId": "brakes", "categoryName": "Тормоза", "price": 300, "compat": "Универсально", "inStock": true, "hasExistingPhoto": true, "existingImage": "https://lfxledthtdfzurhkhsxu.supabase.co/storage/v1/object/public/prokat-catalog-images/c45c9b5b8c2d9a5f80d6dfb7c864e6f6f069d5b05f668bc513219eb37919b209.webp"}, {"num": null, "order": 1056, "id": "part-1789381349220", "title": "Ручка тормоза правая 16 см", "categoryId": "brakes", "categoryName": "Тормоза", "price": 300, "compat": "Универсально", "inStock": true, "hasExistingPhoto": true, "existingImage": "https://lfxledthtdfzurhkhsxu.supabase.co/storage/v1/object/public/prokat-catalog-images/4ae5b2257d550dd58f22af961438cc2baa9bfbca86b6473549836e130fbeb7d3.webp"}, {"num": null, "order": 1057, "id": "part-1789380564612", "title": "Ручка тормоза правая  16 см", "categoryId": "brakes", "categoryName": "Тормоза", "price": 300, "compat": "Универсально", "inStock": true, "hasExistingPhoto": true, "existingImage": "https://lfxledthtdfzurhkhsxu.supabase.co/storage/v1/object/public/prokat-catalog-images/7c9a177086b8f2f9cd9a358c21ccdd51254ed0f84fa283717c5a1708fa990973.webp"}, {"num": null, "order": 1058, "id": "part-1789380526500", "title": "Ручка тормоза правая-левая  14 см", "categoryId": "brakes", "categoryName": "Тормоза", "price": 300, "compat": "Универсально", "inStock": true, "hasExistingPhoto": true, "existingImage": "https://lfxledthtdfzurhkhsxu.supabase.co/storage/v1/object/public/prokat-catalog-images/85bb0ef419e7e23789ab146c0273d7be04913f03fd8d0f5ed7769191ff6fa287.webp"}, {"num": null, "order": 1059, "id": "part-1789380414228", "title": "Ручка газа U2", "categoryId": "motor", "categoryName": "Моторы и электрика", "price": 3500, "compat": "Wenbox U2 pro, Aimiko Truck Strong Liming Bilnex Minako", "inStock": true, "hasExistingPhoto": true, "existingImage": "https://lfxledthtdfzurhkhsxu.supabase.co/storage/v1/object/public/prokat-catalog-images/3df696a51bb8447f2ad2bdaa497f7166fda47052cac15a257945baea1687f5e1.webp"}, {"num": null, "order": 1060, "id": "part-1789380379915", "title": "Ручка газа + Модуль света (Задний ход)", "categoryId": "motor", "categoryName": "Моторы и электрика", "price": 2500, "compat": "Minako, Wenbox, Monster, Jetson, Kugoo", "inStock": true, "hasExistingPhoto": true, "existingImage": "https://lfxledthtdfzurhkhsxu.supabase.co/storage/v1/object/public/prokat-catalog-images/a02257beb4dc578faa2b26380fe367cf8bbd272d7d989926d6c466c246ccfee2.webp"}, {"num": null, "order": 1061, "id": "part-1789380274309", "title": "Ручка газа + Модуль света Truck+ (Задний ход)", "categoryId": "motor", "categoryName": "Моторы и электрика", "price": 3000, "compat": "Minako, Wenbox, Monster, Jetson, Kugoo, Truck+", "inStock": true, "hasExistingPhoto": true, "existingImage": "https://lfxledthtdfzurhkhsxu.supabase.co/storage/v1/object/public/prokat-catalog-images/b55559c1e4a0046f7f2713843bc9d0687587bcb5f8ab921f1866369b2331bd97.webp"}, {"num": null, "order": 1062, "id": "part-1789380208724", "title": "Ручка газа с вольтметром и замком зажигания (Красная Золотая Серебряная)", "categoryId": "motor", "categoryName": "Моторы и электрика", "price": 1150, "compat": "Универсально", "inStock": true, "hasExistingPhoto": true, "existingImage": "https://lfxledthtdfzurhkhsxu.supabase.co/storage/v1/object/public/prokat-catalog-images/ca58897bc24a243b9c8e773ea9133cf8969106c1e2f7bad140910fd57abffdb8.webp"}, {"num": null, "order": 1063, "id": "part-1789380114373", "title": "Ручка газа с дисплеем серая", "categoryId": "motor", "categoryName": "Моторы и электрика", "price": 950, "compat": "Minako, Monster, Jetson, Kugoo", "inStock": true, "hasExistingPhoto": true, "existingImage": "https://lfxledthtdfzurhkhsxu.supabase.co/storage/v1/object/public/prokat-catalog-images/043d70f8ca5cc4fecc3dad829dadbc876192db163b0decd4df3ddc67e543fde7.webp"}, {"num": null, "order": 1064, "id": "part-1789379981139", "title": "Ручка газа с ключем зажигания черная", "categoryId": "battery", "categoryName": "Аккумуляторы", "price": 1000, "compat": "Minako, Wenbox, Monster, Jetson, Kugoo", "inStock": true, "hasExistingPhoto": true, "existingImage": "https://lfxledthtdfzurhkhsxu.supabase.co/storage/v1/object/public/prokat-catalog-images/8204d49ae74f85f966a4ec999d42cd7832ea2082baf7d75f6d53c70b8f702423.webp"}, {"num": null, "order": 1065, "id": "part-1789379925052", "title": "Ручка газа с дисплеем оранжевая", "categoryId": "motor", "categoryName": "Моторы и электрика", "price": 1450, "compat": "Minako, Wenbox, Monster, Jetson, Kugoo", "inStock": true, "hasExistingPhoto": true, "existingImage": "https://lfxledthtdfzurhkhsxu.supabase.co/storage/v1/object/public/prokat-catalog-images/49cf89d90e15ec5e7ac0a41d7955e5ed89b238ae1c71e984cb6d8e899c22fe6e.webp"}, {"num": null, "order": 1066, "id": "part-1789379886604", "title": "Ручка газа с грипсой красная", "categoryId": "motor", "categoryName": "Моторы и электрика", "price": 1300, "compat": "Все типы электробайков", "inStock": true, "hasExistingPhoto": true, "existingImage": "https://lfxledthtdfzurhkhsxu.supabase.co/storage/v1/object/public/prokat-catalog-images/89e1df9f3956397c9c58fd1379a362b2e0855ac38aebb369afef093e0661c607.webp"}, {"num": null, "order": 1067, "id": "part-1789379853196", "title": "Ручка газа с грипсой серая", "categoryId": "motor", "categoryName": "Моторы и электрика", "price": 1100, "compat": "Все типы электробайков", "inStock": true, "hasExistingPhoto": true, "existingImage": "https://lfxledthtdfzurhkhsxu.supabase.co/storage/v1/object/public/prokat-catalog-images/427f705884eb075e77178b42a516bf7c968e4fdb2e82edb4fd2a2bdce3ed120a.webp"}, {"num": null, "order": 1068, "id": "part-1789379803677", "title": "Ручка газа с дисплеем черная", "categoryId": "motor", "categoryName": "Моторы и электрика", "price": 900, "compat": "Универсально", "inStock": true, "hasExistingPhoto": true, "existingImage": "https://lfxledthtdfzurhkhsxu.supabase.co/storage/v1/object/public/prokat-catalog-images/5dc9e7703660b59fa021dda024eb722801aa20c63e1325dbaafd3708277e2a0b.webp"}, {"num": null, "order": 1069, "id": "part-1789379684598", "title": "Ручка газа с буквой М", "categoryId": "battery", "categoryName": "Аккумуляторы", "price": 1550, "compat": "Minako, Wenbox, Monster, Jetson, Kugoo", "inStock": true, "hasExistingPhoto": true, "existingImage": "https://lfxledthtdfzurhkhsxu.supabase.co/storage/v1/object/public/prokat-catalog-images/b5ad57c926dd825d530d84b6bc0f15889e0e979fc40bd9e15d2baa9b72f20e9e.webp"}, {"num": null, "order": 1070, "id": "part-1789379046405", "title": "Ручка газа с ключем квадрат", "categoryId": "motor", "categoryName": "Моторы и электрика", "price": 950, "compat": "Универсально", "inStock": true, "hasExistingPhoto": true, "existingImage": "https://lfxledthtdfzurhkhsxu.supabase.co/storage/v1/object/public/prokat-catalog-images/d5460e15f1c41b34b9289ec5056aa135a2203a12d92c81cd23cde0961f1adc29.webp"}, {"num": null, "order": 1071, "id": "part-1789379017876", "title": "Ручка газа с ключем черная", "categoryId": "motor", "categoryName": "Моторы и электрика", "price": 950, "compat": "Универсально", "inStock": true, "hasExistingPhoto": true, "existingImage": "https://lfxledthtdfzurhkhsxu.supabase.co/storage/v1/object/public/prokat-catalog-images/9f2cae7d91e85d99c9ef75ddc76aae37a0c5799f0c28c23506572fd2c81a6ee1.webp"}, {"num": null, "order": 1072, "id": "part-1788633857739", "title": "Ручка тормоза с бачком левая черная D8", "categoryId": "brakes", "categoryName": "Тормоза", "price": 900, "compat": "Универсально", "inStock": true, "hasExistingPhoto": true, "existingImage": "https://lfxledthtdfzurhkhsxu.supabase.co/storage/v1/object/public/prokat-catalog-images/696ba85daf6cdd92bed708aac162159b57c93bf51f51d558d856ab394099c77a.webp"}], "stats": {"total": 73, "missing": 43, "existing": 30}};
+
+    const DB_NAME = 'ProkatPhotoCollectorDB';
+    const DB_VERSION = 1;
+    const STORE_RECORDS = 'records';
+    const STORE_CUSTOM = 'custom_items';
+
+    const state = {
+      viewTab: 'missing', // 'missing' | 'captured' | 'skipped' | 'all'
+      categoryId: 'all',
+      search: '',
+      hideCompleted: false,
+      records: new Map(), // id -> { id, photoBlob, photoMime, photoExt, width, height, sizeBytes, updatedAt, outOfStock, note }
+      customItems: [],
+      objectUrls: new Map(), // id -> objectURL
+      lightboxItemId: null
+    };
+
+    let dbInstance = null;
+
+    function openDatabase() {
+      if (dbInstance) return Promise.resolve(dbInstance);
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_RECORDS)) {
+            db.createObjectStore(STORE_RECORDS, { keyPath: 'id' });
+          }
+          if (!db.objectStoreNames.contains(STORE_CUSTOM)) {
+            db.createObjectStore(STORE_CUSTOM, { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = () => {
+          dbInstance = req.result;
+          resolve(dbInstance);
+        };
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function dbGetAll(storeName) {
+      const db = await openDatabase();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, 'readonly');
+        const store = tx.objectStore(storeName);
+        const req = store.getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function dbPut(storeName, value) {
+      const db = await openDatabase();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, 'readwrite');
+        const store = tx.objectStore(storeName);
+        const req = store.put(value);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function dbDelete(storeName, key) {
+      const db = await openDatabase();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, 'readwrite');
+        const store = tx.objectStore(storeName);
+        const req = store.delete(key);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function showToast(message) {
+      const box = document.getElementById('toastBox');
+      if (!box) return;
+      const el = document.createElement('div');
+      el.className = 'toast-item';
+      el.textContent = message;
+      box.appendChild(el);
+      setTimeout(() => {
+        el.remove();
+      }, 3200);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function formatPrice(val) {
+      const num = Number(val);
+      if (!num && num !== 0) return '—';
+      return num.toLocaleString('ru-RU') + ' ₽';
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes) return '';
+      if (bytes < 1024) return bytes + ' Б';
+      if (bytes < 1024 * 1024) return Math.round(bytes / 1024) + ' КБ';
+      return (bytes / (1024 * 1024)).toFixed(1) + ' МБ';
+    }
+
+    async function compressImageFile(file, maxDimension = 1200, quality = 0.85) {
+      let sourceBitmap = null;
+      let fallbackImg = null;
+      let srcWidth = 0;
+      let srcHeight = 0;
+      let revokeFallbackUrl = null;
+
+      try {
+        if (typeof createImageBitmap === 'function') {
+          sourceBitmap = await createImageBitmap(file);
+          srcWidth = sourceBitmap.width;
+          srcHeight = sourceBitmap.height;
+        } else {
+          throw new Error('createImageBitmap unavailable');
+        }
+      } catch (_) {
+        const loaded = await new Promise((resolve, reject) => {
+          const url = URL.createObjectURL(file);
+          revokeFallbackUrl = url;
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = (err) => reject(err);
+          img.src = url;
+        });
+        fallbackImg = loaded;
+        srcWidth = fallbackImg.naturalWidth || fallbackImg.width;
+        srcHeight = fallbackImg.naturalHeight || fallbackImg.height;
+      }
+
+      try {
+        let targetW = srcWidth;
+        let targetH = srcHeight;
+        if (targetW > maxDimension || targetH > maxDimension) {
+          if (targetW >= targetH) {
+            targetH = Math.round((targetH * maxDimension) / targetW);
+            targetW = maxDimension;
+          } else {
+            targetW = Math.round((targetW * maxDimension) / targetH);
+            targetH = maxDimension;
+          }
+        }
+
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, targetW);
+        canvas.height = Math.max(1, targetH);
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(sourceBitmap || fallbackImg, 0, 0, canvas.width, canvas.height);
+
+        const toBlobAsync = (mime, q) => new Promise((resolve) => canvas.toBlob(resolve, mime, q));
+
+        let blob = await toBlobAsync('image/webp', quality);
+        let mime = 'image/webp';
+        let ext = 'webp';
+
+        if (!blob || blob.type !== 'image/webp') {
+          blob = await toBlobAsync('image/jpeg', 0.88);
+          mime = 'image/jpeg';
+          ext = 'jpg';
+        }
+
+        if (!blob) {
+          throw new Error('Не удалось сжать изображение');
+        }
+
+        return {
+          blob,
+          mime,
+          ext,
+          width: canvas.width,
+          height: canvas.height,
+          sizeBytes: blob.size
+        };
+      } finally {
+        if (sourceBitmap && typeof sourceBitmap.close === 'function') {
+          sourceBitmap.close();
+        }
+        if (revokeFallbackUrl) {
+          URL.revokeObjectURL(revokeFallbackUrl);
+        }
+      }
+    }
+
+    function getAllItems() {
+      return [...INITIAL_CATALOG.items, ...state.customItems];
+    }
+
+    function getRecord(id) {
+      return state.records.get(id) || {
+        id,
+        photoBlob: null,
+        photoMime: '',
+        photoExt: '',
+        width: 0,
+        height: 0,
+        sizeBytes: 0,
+        updatedAt: null,
+        outOfStock: false,
+        note: ''
+      };
+    }
+
+    function getObjectUrl(id, blob) {
+      if (!blob) return null;
+      const existing = state.objectUrls.get(id);
+      if (existing) return existing;
+      const url = URL.createObjectURL(blob);
+      state.objectUrls.set(id, url);
+      return url;
+    }
+
+    function revokeObjectUrl(id) {
+      const existing = state.objectUrls.get(id);
+      if (existing) {
+        URL.revokeObjectURL(existing);
+        state.objectUrls.delete(id);
+      }
+    }
+
+    async function saveItemPhoto(itemId, file) {
+      if (!file || !file.type.startsWith('image/')) {
+        showToast('Выберите файл изображения (JPG, PNG, WEBP, HEIC)');
+        return;
+      }
+
+      try {
+        const compressed = await compressImageFile(file, 1200, 0.85);
+        const rec = getRecord(itemId);
+        revokeObjectUrl(itemId);
+
+        const updated = {
+          ...rec,
+          id: itemId,
+          photoBlob: compressed.blob,
+          photoMime: compressed.mime,
+          photoExt: compressed.ext,
+          width: compressed.width,
+          height: compressed.height,
+          sizeBytes: compressed.sizeBytes,
+          updatedAt: new Date().toISOString(),
+          outOfStock: false
+        };
+
+        state.records.set(itemId, updated);
+        await dbPut(STORE_RECORDS, updated);
+        renderAll();
+        showToast('Фото сохранено (' + formatBytes(compressed.sizeBytes) + ')');
+      } catch (err) {
+        console.error(err);
+        showToast('Ошибка обработки фото: ' + (err.message || 'неизвестная'));
+      }
+    }
+
+    async function removeItemPhoto(itemId) {
+      const rec = getRecord(itemId);
+      revokeObjectUrl(itemId);
+      const updated = {
+        ...rec,
+        id: itemId,
+        photoBlob: null,
+        photoMime: '',
+        photoExt: '',
+        width: 0,
+        height: 0,
+        sizeBytes: 0,
+        updatedAt: null
+      };
+      if (!updated.outOfStock && !updated.note) {
+        state.records.delete(itemId);
+        await dbDelete(STORE_RECORDS, itemId);
+      } else {
+        state.records.set(itemId, updated);
+        await dbPut(STORE_RECORDS, updated);
+      }
+      renderAll();
+      showToast('Фото удалено');
+    }
+
+    async function toggleOutOfStock(itemId) {
+      const rec = getRecord(itemId);
+      const nextSkipped = !rec.outOfStock;
+      const updated = {
+        ...rec,
+        id: itemId,
+        outOfStock: nextSkipped,
+        updatedAt: new Date().toISOString()
+      };
+      if (!updated.photoBlob && !updated.outOfStock && !updated.note) {
+        state.records.delete(itemId);
+        await dbDelete(STORE_RECORDS, itemId);
+      } else {
+        state.records.set(itemId, updated);
+        await dbPut(STORE_RECORDS, updated);
+      }
+      renderAll();
+    }
+
+    async function saveItemNote(itemId, noteText) {
+      const clean = String(noteText || '').trim();
+      const rec = getRecord(itemId);
+      const updated = {
+        ...rec,
+        id: itemId,
+        note: clean
+      };
+      if (!updated.photoBlob && !updated.outOfStock && !updated.note) {
+        state.records.delete(itemId);
+        await dbDelete(STORE_RECORDS, itemId);
+      } else {
+        state.records.set(itemId, updated);
+        await dbPut(STORE_RECORDS, updated);
+      }
+      renderAll();
+      showToast('Заметка сохранена');
+    }
+
+    function computeStats() {
+      const all = getAllItems();
+      const missingTotal = INITIAL_CATALOG.stats.missing;
+      let missingCaptured = 0;
+      let totalCaptured = 0;
+      let skippedCount = 0;
+      let customCount = state.customItems.length;
+
+      for (const item of all) {
+        const rec = state.records.get(item.id);
+        if (rec && rec.photoBlob) {
+          totalCaptured++;
+          if (!item.hasExistingPhoto && !item.isNew) {
+            missingCaptured++;
+          }
+        }
+        if (rec && rec.outOfStock) {
+          skippedCount++;
+        }
+      }
+
+      return {
+        totalAll: all.length,
+        missingTotal,
+        missingCaptured,
+        totalCaptured,
+        skippedCount,
+        customCount
+      };
+    }
+
+    function updateHeaderAndStickyBar(stats) {
+      const pct = stats.missingTotal > 0 ? Math.min(100, Math.round((stats.missingCaptured / stats.missingTotal) * 100)) : 0;
+      document.getElementById('progressMainText').textContent =
+        `Снято из списка: ${stats.missingCaptured} / ${stats.missingTotal} (${pct}%)`;
+      document.getElementById('progressSubText').innerHTML =
+        `<span>Всего новых фото: ${stats.totalCaptured}</span>` +
+        `<span>Нет на складе: ${stats.skippedCount}</span>` +
+        `<span>Новых позиций: ${stats.customCount}</span>`;
+      document.getElementById('progressFill').style.width = pct + '%';
+
+      const exportBtn = document.getElementById('exportZipBtn');
+      const exportLabel = document.getElementById('exportZipBtnLabel');
+      const exportCount = stats.totalCaptured;
+      exportLabel.textContent = `Скачать ZIP (${exportCount})`;
+      exportBtn.disabled = exportCount === 0 && stats.skippedCount === 0 && stats.customCount === 0;
+
+      const stickyBar = document.getElementById('stickyFooterBar');
+      const stickySummary = document.getElementById('stickySummaryText');
+      const showSticky = stats.totalCaptured > 0 || stats.skippedCount > 0 || stats.customCount > 0;
+      document.body.classList.toggle('has-sticky-bar', showSticky);
+      if (showSticky) {
+        stickyBar.classList.add('visible');
+        stickySummary.textContent = `Прикреплено фото: ${stats.totalCaptured} • Отмечено нет в наличии: ${stats.skippedCount}`;
+      } else {
+        stickyBar.classList.remove('visible');
+      }
+    }
+
+    function renderFilterControls(stats) {
+      const tabsRow = document.getElementById('viewTabsRow');
+      const tabs = [
+        { id: 'missing', label: `Нужно снять (${stats.missingTotal})` },
+        { id: 'captured', label: `Снято (${stats.totalCaptured})` },
+        { id: 'skipped', label: `Нет на складе (${stats.skippedCount})` },
+        { id: 'all', label: `Все запчасти (${stats.totalAll})` }
+      ];
+
+      tabsRow.innerHTML = tabs.map(t => `
+        <button type="button" class="filter-tab ${state.viewTab === t.id ? 'active' : ''}" data-view-tab="${t.id}">
+          ${escapeHtml(t.label)}
+        </button>
+      `).join('');
+
+      tabsRow.querySelectorAll('[data-view-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.viewTab = btn.getAttribute('data-view-tab');
+          renderAll();
+        });
+      });
+
+      const catsRow = document.getElementById('categoryChipsRow');
+      const chips = [
+        { id: 'all', name: 'Все категории' },
+        ...INITIAL_CATALOG.categories.map(c => ({ id: c.id, name: c.name })),
+        ...(state.customItems.length > 0 ? [{ id: 'custom', name: 'Добавленные' }] : [])
+      ];
+
+      catsRow.innerHTML = chips.map(c => `
+        <button type="button" class="cat-chip ${state.categoryId === c.id ? 'active' : ''}" data-cat-chip="${escapeHtml(c.id)}">
+          ${escapeHtml(c.name)}
+        </button>
+      `).join('');
+
+      catsRow.querySelectorAll('[data-cat-chip]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.categoryId = btn.getAttribute('data-cat-chip');
+          renderAll();
+        });
+      });
+    }
+
+    function getFilteredItems() {
+      const q = state.search.trim().toLowerCase();
+      return getAllItems().filter(item => {
+        const rec = state.records.get(item.id);
+        const hasNewPhoto = !!(rec && rec.photoBlob);
+        const isSkipped = !!(rec && rec.outOfStock);
+
+        if (state.viewTab === 'missing') {
+          if (item.hasExistingPhoto) return false;
+          if (state.hideCompleted && (hasNewPhoto || isSkipped)) return false;
+        } else if (state.viewTab === 'captured') {
+          if (!hasNewPhoto) return false;
+        } else if (state.viewTab === 'skipped') {
+          if (!isSkipped) return false;
+        }
+
+        if (state.categoryId !== 'all') {
+          if (state.categoryId === 'custom') {
+            if (!item.isNew) return false;
+          } else if (item.categoryId !== state.categoryId) {
+            return false;
+          }
+        }
+
+        if (q) {
+          const hay = [
+            item.num || '',
+            item.title || '',
+            item.categoryName || '',
+            item.compat || '',
+            String(item.price || ''),
+            rec?.note || ''
+          ].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+
+        return true;
+      });
+    }
+
+    function renderCatalogRows() {
+      const container = document.getElementById('catalogRowsContainer');
+      const items = getFilteredItems();
+      document.getElementById('resultsCountLabel').textContent = `Показано позиций: ${items.length}`;
+
+      if (items.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <p>По текущему фильтру позиций не найдено.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = items.map(item => {
+        const rec = state.records.get(item.id);
+        const hasNewPhoto = !!(rec && rec.photoBlob);
+        const isSkipped = !!(rec && rec.outOfStock);
+        const previewUrl = hasNewPhoto
+          ? getObjectUrl(item.id, rec.photoBlob)
+          : (item.hasExistingPhoto ? item.existingImage : '');
+
+        let numBadge = '';
+        if (item.isNew) {
+          numBadge = `<span class="num-badge badge-new">Новая</span>`;
+        } else if (item.num) {
+          numBadge = `<span class="num-badge ${hasNewPhoto ? 'badge-done' : ''}">${escapeHtml(item.num)}</span>`;
+        } else {
+          numBadge = `<span class="num-badge badge-existing">Есть</span>`;
+        }
+
+        let statusHtml = '';
+        if (hasNewPhoto) {
+          statusHtml = `
+            <span class="status-pill ready">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              Фото прикреплено
+            </span>
+            <span class="file-size-hint">${escapeHtml(rec.photoExt.toUpperCase())} • ${formatBytes(rec.sizeBytes)}</span>
+          `;
+        } else if (isSkipped) {
+          statusHtml = `
+            <span class="status-pill skipped">Нет на складе</span>
+          `;
+        } else if (item.hasExistingPhoto) {
+          statusHtml = `
+            <span class="status-pill existing">Уже есть на сайте</span>
+          `;
+        } else {
+          statusHtml = `
+            <span class="status-pill pending">Ожидает фото</span>
+          `;
+        }
+
+        const thumbInner = previewUrl
+          ? `<img src="${escapeHtml(previewUrl)}" alt="${escapeHtml(item.title)}" loading="lazy">`
+          : `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>`;
+
+        return `
+          <div class="item-row ${hasNewPhoto ? 'has-photo' : ''} ${isSkipped ? 'is-skipped' : ''}" data-item-id="${escapeHtml(item.id)}">
+            <div class="col-num-thumb">
+              ${numBadge}
+              <button type="button" class="thumb-btn" data-action="preview" title="${previewUrl ? 'Открыть фото' : 'Нет фото'}">
+                ${thumbInner}
+              </button>
+            </div>
+
+            <div class="col-info">
+              <div class="item-title">${escapeHtml(item.title)}</div>
+              <div class="item-meta">
+                <span class="cat-tag">${escapeHtml(item.categoryName)}</span>
+                ${item.compat ? `<span>${escapeHtml(item.compat)}</span>` : ''}
+              </div>
+              ${rec && rec.note ? `<div class="item-note-preview">Заметка: ${escapeHtml(rec.note)}</div>` : ''}
+              <div class="note-editor" data-note-editor>
+                <input type="text" class="note-input" data-note-input value="${escapeHtml(rec?.note || '')}" placeholder="Например: новая цена 1400 ₽ или нет на полке">
+                <button type="button" class="btn btn-sm btn-primary" data-action="save-note">Ок</button>
+              </div>
+            </div>
+
+            <div class="col-price">${formatPrice(item.price)}</div>
+
+            <div class="col-status">${statusHtml}</div>
+
+            <div class="col-actions">
+              <label class="btn btn-sm btn-primary file-btn-label" title="Сделать фото камерой">
+                <input type="file" accept="image/*" capture="environment" class="hidden-file-input" data-input-camera>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                  <circle cx="12" cy="13" r="4"></circle>
+                </svg>
+                <span>Камера</span>
+              </label>
+
+              <label class="btn btn-sm file-btn-label" title="Выбрать файл из галереи или с ПК">
+                <input type="file" accept="image/*" class="hidden-file-input" data-input-file>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
+                </svg>
+                <span>Файл</span>
+              </label>
+
+              <button type="button" class="btn btn-sm ${isSkipped ? 'btn-warning-active' : ''}" data-action="skip" title="Отметить: нет на складе">
+                <span>${isSkipped ? 'В наличии' : 'Нет'}</span>
+              </button>
+
+              <button type="button" class="btn btn-sm" data-action="toggle-note" title="Добавить заметку">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 20h9"></path>
+                  <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                </svg>
+              </button>
+
+              ${hasNewPhoto ? `
+                <button type="button" class="btn btn-sm btn-danger-outline" data-action="remove-photo" title="Удалить прикрепленное фото">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                  </svg>
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      attachRowEvents();
+    }
+
+    function attachRowEvents() {
+      const rows = document.querySelectorAll('.item-row');
+      rows.forEach(row => {
+        const itemId = row.getAttribute('data-item-id');
+        const camInput = row.querySelector('[data-input-camera]');
+        const fileInput = row.querySelector('[data-input-file]');
+
+        camInput?.addEventListener('change', (e) => {
+          const f = e.target.files?.[0];
+          if (f) saveItemPhoto(itemId, f);
+          e.target.value = '';
+        });
+        fileInput?.addEventListener('change', (e) => {
+          const f = e.target.files?.[0];
+          if (f) saveItemPhoto(itemId, f);
+          e.target.value = '';
+        });
+
+        row.querySelector('[data-action="skip"]')?.addEventListener('click', () => toggleOutOfStock(itemId));
+        row.querySelector('[data-action="remove-photo"]')?.addEventListener('click', () => removeItemPhoto(itemId));
+
+        row.querySelector('[data-action="toggle-note"]')?.addEventListener('click', () => {
+          const editor = row.querySelector('[data-note-editor]');
+          if (editor) {
+            editor.classList.toggle('open');
+            if (editor.classList.contains('open')) {
+              editor.querySelector('[data-note-input]')?.focus();
+            }
+          }
+        });
+
+        row.querySelector('[data-action="save-note"]')?.addEventListener('click', () => {
+          const val = row.querySelector('[data-note-input]')?.value || '';
+          saveItemNote(itemId, val);
+        });
+
+        row.querySelector('[data-note-input]')?.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            saveItemNote(itemId, e.target.value);
+          }
+        });
+
+        row.querySelector('[data-action="preview"]')?.addEventListener('click', () => {
+          openLightbox(itemId);
+        });
+
+        // Drag and Drop on desktop
+        row.addEventListener('dragenter', (e) => {
+          e.preventDefault();
+          row.classList.add('drag-over');
+        });
+        row.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          row.classList.add('drag-over');
+        });
+        row.addEventListener('dragleave', (e) => {
+          if (!row.contains(e.relatedTarget)) {
+            row.classList.remove('drag-over');
+          }
+        });
+        row.addEventListener('drop', (e) => {
+          e.preventDefault();
+          row.classList.remove('drag-over');
+          const f = e.dataTransfer?.files?.[0];
+          if (f) saveItemPhoto(itemId, f);
+        });
+      });
+    }
+
+    function openLightbox(itemId) {
+      const item = getAllItems().find(x => x.id === itemId);
+      if (!item) return;
+      const rec = state.records.get(itemId);
+      const hasNew = !!(rec && rec.photoBlob);
+      const src = hasNew ? getObjectUrl(itemId, rec.photoBlob) : (item.hasExistingPhoto ? item.existingImage : '');
+      if (!src) {
+        showToast('Для этой позиции фото ещё не прикреплено');
+        return;
+      }
+
+      state.lightboxItemId = itemId;
+      document.getElementById('lightboxTitle').textContent = (item.num ? item.num + '. ' : '') + item.title;
+      document.getElementById('lightboxImg').src = src;
+      document.getElementById('lightboxMeta').textContent = hasNew
+        ? `Новое фото • ${rec.width}x${rec.height} • ${formatBytes(rec.sizeBytes)}`
+        : 'Текущее фото с сайта';
+      document.getElementById('lightboxDeletePhotoBtn').style.display = hasNew ? 'inline-flex' : 'none';
+      document.getElementById('lightboxModal').classList.add('open');
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightboxModal').classList.remove('open');
+      state.lightboxItemId = null;
+    }
+
+    function renderAll() {
+      const stats = computeStats();
+      updateHeaderAndStickyBar(stats);
+      renderFilterControls(stats);
+      renderCatalogRows();
+    }
+
+    // ==============================================================
+    // PURE-JS ZERO-DEPENDENCY ZIP BUILDER (STORE MODE + IEEE CRC32)
+    // ==============================================================
+    const CRC32_TABLE = (() => {
+      const tbl = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) {
+          c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+        }
+        tbl[i] = c >>> 0;
+      }
+      return tbl;
+    })();
+
+    function crc32(bytes) {
+      let c = 0xffffffff;
+      for (let i = 0; i < bytes.length; i++) {
+        c = CRC32_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+      }
+      return (c ^ 0xffffffff) >>> 0;
+    }
+
+    function toDosDateTime(date) {
+      const d = date instanceof Date ? date : new Date();
+      const year = Math.max(1980, d.getFullYear());
+      const dosTime = ((d.getHours() & 0x1f) << 11) | ((d.getMinutes() & 0x3f) << 5) | ((d.getSeconds() >> 1) & 0x1f);
+      const dosDate = (((year - 1980) & 0x7f) << 9) | (((d.getMonth() + 1) & 0x0f) << 5) | (d.getDate() & 0x1f);
+      return { dosTime, dosDate };
+    }
+
+    function buildZipUint8Array(entries) {
+      const encoder = new TextEncoder();
+      const localParts = [];
+      const centralParts = [];
+      let offset = 0;
+
+      for (const entry of entries) {
+        const nameBytes = encoder.encode(entry.name);
+        const dataBytes = entry.data instanceof Uint8Array ? entry.data : new Uint8Array(entry.data);
+        const crc = crc32(dataBytes);
+        const { dosTime, dosDate } = toDosDateTime(entry.date);
+
+        // Local file header (30 bytes + filename)
+        const lfh = new Uint8Array(30 + nameBytes.length);
+        const lv = new DataView(lfh.buffer);
+        lv.setUint32(0, 0x04034b50, true);
+        lv.setUint16(4, 20, true);       // version needed (2.0)
+        lv.setUint16(6, 0x0800, true);   // UTF-8 filename flag
+        lv.setUint16(8, 0, true);        // compression: STORE (0)
+        lv.setUint16(10, dosTime, true);
+        lv.setUint16(12, dosDate, true);
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, dataBytes.length, true);
+        lv.setUint32(22, dataBytes.length, true);
+        lv.setUint16(26, nameBytes.length, true);
+        lv.setUint16(28, 0, true);       // extra len
+        lfh.set(nameBytes, 30);
+
+        localParts.push(lfh, dataBytes);
+
+        // Central directory header (46 bytes + filename)
+        const cdh = new Uint8Array(46 + nameBytes.length);
+        const cv = new DataView(cdh.buffer);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, 20, true);       // version made by
+        cv.setUint16(6, 20, true);       // version needed
+        cv.setUint16(8, 0x0800, true);   // UTF-8 filename flag
+        cv.setUint16(10, 0, true);       // compression: STORE (0)
+        cv.setUint16(12, dosTime, true);
+        cv.setUint16(14, dosDate, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, dataBytes.length, true);
+        cv.setUint32(24, dataBytes.length, true);
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint16(30, 0, true);
+        cv.setUint16(32, 0, true);
+        cv.setUint16(34, 0, true);
+        cv.setUint16(36, 0, true);
+        cv.setUint32(38, 0, true);
+        cv.setUint32(42, offset, true);
+        cdh.set(nameBytes, 46);
+
+        centralParts.push(cdh);
+        offset += lfh.length + dataBytes.length;
+      }
+
+      let centralSize = 0;
+      for (const c of centralParts) centralSize += c.length;
+
+      // End of central directory record (22 bytes)
+      const eocd = new Uint8Array(22);
+      const ev = new DataView(eocd.buffer);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(4, 0, true);
+      ev.setUint16(6, 0, true);
+      ev.setUint16(8, entries.length, true);
+      ev.setUint16(10, entries.length, true);
+      ev.setUint32(12, centralSize, true);
+      ev.setUint32(16, offset, true);
+      ev.setUint16(20, 0, true);
+
+      const totalSize = offset + centralSize + eocd.length;
+      const out = new Uint8Array(totalSize);
+      let cursor = 0;
+      for (const p of localParts) {
+        out.set(p, cursor);
+        cursor += p.length;
+      }
+      for (const c of centralParts) {
+        out.set(c, cursor);
+        cursor += c.length;
+      }
+      out.set(eocd, cursor);
+      return out;
+    }
+
+    function buildZipBlob(entries) {
+      const bytes = buildZipUint8Array(entries);
+      return new Blob([bytes], { type: 'application/zip' });
+    }
+
+    async function exportToZip() {
+      const btn = document.getElementById('exportZipBtn');
+      const stickyBtn = document.getElementById('stickyExportBtn');
+      btn.disabled = true;
+      if (stickyBtn) stickyBtn.disabled = true;
+
+      try {
+        const all = getAllItems();
+        const entries = [];
+        const manifestItems = [];
+        const now = new Date();
+
+        for (const item of all) {
+          const rec = state.records.get(item.id);
+          const hasPhoto = !!(rec && rec.photoBlob);
+          const isSkipped = !!(rec && rec.outOfStock);
+          const note = rec?.note || '';
+
+          let fileRelPath = null;
+          if (hasPhoto) {
+            const prefix = item.isNew ? 'new' : (item.num || 'existing');
+            const safeId = String(item.id).replace(/[^a-zA-Z0-9_-]/g, '_');
+            fileRelPath = `photos/${prefix}__${safeId}.${rec.photoExt || 'webp'}`;
+            const buf = new Uint8Array(await rec.photoBlob.arrayBuffer());
+            entries.push({
+              name: fileRelPath,
+              data: buf,
+              date: rec.updatedAt ? new Date(rec.updatedAt) : now
+            });
+          }
+
+          if (hasPhoto || isSkipped || note || item.isNew) {
+            manifestItems.push({
+              id: item.id,
+              num: item.num || null,
+              title: item.title,
+              categoryId: item.categoryId,
+              categoryName: item.categoryName,
+              price: item.price,
+              compat: item.compat || '',
+              status: hasPhoto ? 'captured' : (isSkipped ? 'out_of_stock' : 'note_only'),
+              note,
+              file: fileRelPath,
+              isNew: !!item.isNew,
+              timestamp: rec?.updatedAt || null
+            });
+          }
+        }
+
+        const manifestJson = JSON.stringify({
+          exportedAt: now.toISOString(),
+          source: 'Prokat Samokat Photo Collector',
+          summary: computeStats(),
+          items: manifestItems
+        }, null, 2);
+
+        entries.unshift({
+          name: 'manifest.json',
+          data: new TextEncoder().encode(manifestJson),
+          date: now
+        });
+
+        const zipBlob = buildZipBlob(entries);
+        const url = URL.createObjectURL(zipBlob);
+        const a = document.createElement('a');
+        const dateTag = now.toISOString().slice(0, 10);
+        a.href = url;
+        a.download = `prokat_photos_${dateTag}.zip`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+        showToast(`Архив скачан (${entries.length - 1} фото)`);
+      } catch (err) {
+        console.error(err);
+        showToast('Ошибка создания ZIP: ' + (err.message || 'неизвестная'));
+      } finally {
+        const stats = computeStats();
+        btn.disabled = stats.totalCaptured === 0 && stats.skippedCount === 0 && stats.customCount === 0;
+        if (stickyBtn) stickyBtn.disabled = false;
+      }
+    }
+
+    function initUiEvents() {
+      const searchInput = document.getElementById('searchInput');
+      const clearSearchBtn = document.getElementById('clearSearchBtn');
+      const hideCompletedToggle = document.getElementById('hideCompletedToggle');
+
+      searchInput.addEventListener('input', (e) => {
+        state.search = e.target.value;
+        clearSearchBtn.classList.toggle('visible', Boolean(state.search));
+        renderCatalogRows();
+      });
+
+      clearSearchBtn.addEventListener('click', () => {
+        state.search = '';
+        searchInput.value = '';
+        clearSearchBtn.classList.remove('visible');
+        renderCatalogRows();
+        searchInput.focus();
+      });
+
+      hideCompletedToggle.addEventListener('change', (e) => {
+        state.hideCompleted = e.target.checked;
+        renderCatalogRows();
+      });
+
+      document.getElementById('exportZipBtn').addEventListener('click', exportToZip);
+      document.getElementById('stickyExportBtn').addEventListener('click', exportToZip);
+
+      // New Part Modal
+      const newModal = document.getElementById('newPartModal');
+      const catSelect = document.getElementById('newPartCategory');
+      catSelect.innerHTML = INITIAL_CATALOG.categories.map(c =>
+        `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`
+      ).join('') + '<option value="other">Другое</option>';
+
+      const closeNewModal = () => newModal.classList.remove('open');
+      document.getElementById('openNewPartModalBtn').addEventListener('click', () => {
+        newModal.classList.add('open');
+        document.getElementById('newPartTitle').focus();
+      });
+      document.getElementById('closeNewPartModalBtn').addEventListener('click', closeNewModal);
+      document.getElementById('cancelNewPartBtn').addEventListener('click', closeNewModal);
+      newModal.addEventListener('click', (e) => {
+        if (e.target === newModal) closeNewModal();
+      });
+
+      document.getElementById('newPartForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const title = document.getElementById('newPartTitle').value.trim();
+        if (!title) return;
+        const catId = document.getElementById('newPartCategory').value;
+        const catObj = INITIAL_CATALOG.categories.find(c => c.id === catId);
+        const catName = catObj ? catObj.name : 'Другое';
+        const price = parseInt(document.getElementById('newPartPrice').value || '0', 10) || 0;
+        const compat = document.getElementById('newPartCompat').value.trim();
+        const photoFile = document.getElementById('newPartPhotoInput').files?.[0] || null;
+
+        const newItem = {
+          num: null,
+          order: 5000 + state.customItems.length,
+          id: 'custom-' + Date.now(),
+          title,
+          categoryId: catId,
+          categoryName: catName,
+          price,
+          compat,
+          inStock: true,
+          hasExistingPhoto: false,
+          existingImage: '',
+          isNew: true
+        };
+
+        state.customItems.unshift(newItem);
+        await dbPut(STORE_CUSTOM, newItem);
+
+        if (photoFile) {
+          await saveItemPhoto(newItem.id, photoFile);
+        }
+
+        document.getElementById('newPartForm').reset();
+        closeNewModal();
+        state.viewTab = 'all';
+        renderAll();
+        showToast('Новая запчасть добавлена');
+      });
+
+      // Lightbox Modal
+      document.getElementById('closeLightboxBtn').addEventListener('click', closeLightbox);
+      document.getElementById('lightboxModal').addEventListener('click', (e) => {
+        if (e.target.id === 'lightboxModal') closeLightbox();
+      });
+      document.getElementById('lightboxDeletePhotoBtn').addEventListener('click', async () => {
+        if (state.lightboxItemId) {
+          const id = state.lightboxItemId;
+          closeLightbox();
+          await removeItemPhoto(id);
+        }
+      });
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeLightbox();
+          closeNewModal();
+        }
+      });
+    }
+
+    async function bootstrap() {
+      try {
+        const [savedRecords, savedCustom] = await Promise.all([
+          dbGetAll(STORE_RECORDS),
+          dbGetAll(STORE_CUSTOM)
+        ]);
+        for (const r of savedRecords) {
+          if (r && r.id) state.records.set(r.id, r);
+        }
+        state.customItems = savedCustom || [];
+      } catch (err) {
+        console.warn('IndexedDB unavailable:', err);
+        showToast('Предупреждение: IndexedDB недоступен, сохранение только до перезагрузки');
+      }
+
+      initUiEvents();
+      renderAll();
+
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', bootstrap);
+  </script>
+</body>
+</html>
